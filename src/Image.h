@@ -1,0 +1,1 @@
+c:\Users\GA\Desktop\image.jpeg
