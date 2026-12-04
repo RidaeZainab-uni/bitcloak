@@ -28,4 +28,14 @@ bool checkBMP(const vector<char>& img, int& dataStart) {
     if (bits != 24) {
         cout << "Only 24-bit BMP images are supported (this one is " << bits << "-bit).\n";
         return false;
+    }// bytes 10-13 of the header store the offset of the pixel data
+    dataStart = (unsigned char)img[10] | ((unsigned char)img[11] << 8) |
+                ((unsigned char)img[12] << 16) | ((unsigned char)img[13] << 24);
+    if (dataStart < 54 || dataStart >= (int)img.size()) {
+        cout << "Corrupted BMP header!\n";
+        return false;
     }
+    return true;
+}
+
+    
