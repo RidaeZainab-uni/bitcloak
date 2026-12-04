@@ -207,6 +207,22 @@ auto start = chrono::steady_clock::now();
          << " (out of 255, so the eye cannot see it)\n";
     showTime(start);
 }
+int main() {
+    string choice;
+    while (choice != "5") {
+        cout << "\n=== Image Steganography ===\n";
+        cout << "1. Hide message\n2. Read message\n3. Check image capacity\n";
+        cout << "4. Compare two images\n5. Exit\n";
+        cout << "Choice: ";
+        getline(cin, choice);
+
+        if (choice == "1") hideMessage();
+        else if (choice == "2") readMessage();
+        else if (choice == "3") showCapacity();
+        else if (choice == "4") compareImages();
+    }
+    return 0;
+}
 
 
 
