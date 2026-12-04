@@ -38,4 +38,22 @@ bool checkBMP(const vector<char>& img, int& dataStart) {
     return true;
 }
 
-    
+  // Writes the lowest 'count' bits of 'value' into the last bits of the image bytes
+void writeBits(vector<char>& img, int& pos, unsigned int value, int count) {
+    for (int i = count - 1; i >= 0; i--) {
+        int bit = (value >> i) & 1;
+        img[pos] = (img[pos] & 254) | bit;
+        pos++;
+    }
+}
+
+// Reads 'count' bits from the last bits of the image bytes
+unsigned int readBits(const vector<char>& img, int& pos, int count) {
+    unsigned int value = 0;
+    for (int i = 0; i < count; i++) {
+        value = value * 2 + (img[pos] & 1);
+        pos++;
+    }
+    return value;
+}
+ 
