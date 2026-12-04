@@ -56,4 +56,22 @@ unsigned int readBits(const vector<char>& img, int& pos, int count) {
     }
     return value;
 }
+// Prints how many milliseconds passed since 'start'
+void showTime(chrono::steady_clock::time_point start) {
+    auto end = chrono::steady_clock::now();
+    double ms = chrono::duration<double, milli>(end - start).count();
+    cout << "Time taken: " << ms << " ms\n";
+}
+
+// Simple XOR "encryption": same function encrypts and decrypts
+string xorText(string text, const string& key) {
+    if (key.empty()) return text;
+    for (int i = 0; i < (int)text.size(); i++)
+        text[i] = text[i] ^ key[i % key.size()];
+    return text;
+}
+
+// Message layout inside the image: 16 bits marker "ST", 32 bits length, then the message
+const int HEADER_BITS = 16 + 32;
+
  
