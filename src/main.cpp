@@ -163,6 +163,18 @@ void readMessage() {
         cout << "Saved to message.txt\n";
     }
 }
+// Tells how many characters an image can hide
+void showCapacity() {
+    string name;
+    cout << "Image name: ";
+    getline(cin, name);
+    vector<char> img = readFile(name);
+    int pos;
+    if (!checkBMP(img, pos)) return;
+
+    int freeBytes = img.size() - pos;
+    cout << "This image can hide up to " << (freeBytes - HEADER_BITS) / 8 << " characters.\n";
+}
 
 
 
