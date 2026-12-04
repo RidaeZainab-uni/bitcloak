@@ -73,5 +73,97 @@ string xorText(string text, const string& key) {
 
 // Message layout inside the image: 16 bits marker "ST", 32 bits length, then the message
 const int HEADER_BITS = 16 + 32;
+// ---------- Features ----------
+
+void hideMessage() {
+    string inName, outName, msg, key;
+
+    cout << "Image name (example cover.bmp): ";
+    getline(cin, inName);
+    vector<char> img = readFile(inName);
+    int pos;
+    if (!checkBMP(img, pos)) return;
+
+    cout << "Type your secret message: ";
+    getline(cin, msg);
+
+    cout << "Password (press Enter for none): ";
+    getline(cin, key);
+    msg = xorText(msg, key);
+
+    int freeBytes = img.size() - pos;
+    if (HEADER_BITS + msg.size() * 8 > (size_t)freeBytes) {
+        cout << "Message is too long! This image holds at most "
+             << (freeBytes - HEADER_BITS) / 8 << " characters.\n";
+        return;
+    }
+
+    cout << "Name for new image (example secret.bmp): ";
+    getline(cin, outName);
+
+    auto start = chrono::steady_clock::now();   // start timer (typing time is not counted)
+
+    writeBits(img, pos, 'S', 8);            // marker so we can detect a hidden message later
+    writeBits(img, pos, 'T', 8);
+    writeBits(img, pos, msg.size(), 32);    // message length
+    for (int k = 0; k < (int)msg.size(); k++)
+        writeBits(img, pos, (unsigned char)msg[k], 8);
+
+    ofstream out(outName, ios::binary);
+    out.write(&img[0], img.size());
+    if (!out) {
+        cout << "Could not save the file!\n";
+        return;
+    }
+    cout << "Done! " << msg.size() << " characters hidden in " << outName << endl;
+    showTime(start);
+}
+
+void readMessage() {
+    string name, key;
+
+    cout << "Image name to read from: ";
+    getline(cin, name);
+    vector<char> img = readFile(name);
+    int pos;
+    if (!checkBMP(img, pos)) return;
+
+    auto start = chrono::steady_clock::now();
+    int freeBytes = img.size() - pos;
+    if (readBits(img, pos, 8) != 'S' || readBits(img, pos, 8) != 'T') {
+        cout << "No hidden message found in this image.\n";
+        return;
+    }
+
+    unsigned int len = readBits(img, pos, 32);
+    if (len * 8 > (unsigned int)(freeBytes - HEADER_BITS)) {
+        cout << "Hidden data looks damaged.\n";
+        return;
+    }
+
+    string msg = "";
+    for (unsigned int k = 0; k < len; k++)
+        msg += (char)readBits(img, pos, 8);
+    auto end = chrono::steady_clock::now();     // stop before asking for the password
+
+    cout << "Password (press Enter for none): ";
+    getline(cin, key);
+    msg = xorText(msg, key);
+
+    cout << "Secret message: " << msg << endl;
+    cout << "Time taken to extract: "
+         << chrono::duration<double, milli>(end - start).count() << " ms\n";
+
+    string answer;
+    cout << "Save message to a text file? (y/n): ";
+    getline(cin, answer);
+    if (answer == "y") {
+        ofstream out("message.txt");
+        out << msg;
+        cout << "Saved to message.txt\n";
+    }
+}
+
+
 
  
