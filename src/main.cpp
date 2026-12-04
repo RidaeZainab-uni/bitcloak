@@ -175,6 +175,22 @@ void showCapacity() {
     int freeBytes = img.size() - pos;
     cout << "This image can hide up to " << (freeBytes - HEADER_BITS) / 8 << " characters.\n";
 }
+// Compares original and secret image to show how little changed
+void compareImages() {
+    string a, b;
+    cout << "Original image: ";
+    getline(cin, a);
+    cout << "Image with hidden message: ";
+    getline(cin, b);
+
+    vector<char> img1 = readFile(a), img2 = readFile(b);
+    int p1, p2;
+    if (!checkBMP(img1, p1) || !checkBMP(img2, p2)) return;
+    if (img1.size() != img2.size()) {
+        cout << "Images have different sizes, cannot compare.\n";
+        return;
+    }
+
 
 
 
