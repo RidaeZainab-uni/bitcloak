@@ -191,6 +191,22 @@ void compareImages() {
         return;
     }
 
+auto start = chrono::steady_clock::now();
+    int changed = 0, biggest = 0;
+    for (int i = p1; i < (int)img1.size(); i++) {
+        int diff = (unsigned char)img1[i] - (unsigned char)img2[i];
+        if (diff < 0) diff = -diff;
+        if (diff > 0) changed++;
+        if (diff > biggest) biggest = diff;
+    }
+
+    int total = img1.size() - p1;
+    cout << "Changed bytes: " << changed << " out of " << total
+         << " (" << 100.0 * changed / total << "%)\n";
+    cout << "Biggest change in any byte: " << biggest
+         << " (out of 255, so the eye cannot see it)\n";
+    showTime(start);
+}
 
 
 
